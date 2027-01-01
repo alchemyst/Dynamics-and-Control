@@ -70,7 +70,7 @@ notebook-test = [
 ]
 
 docs = [
-    "myst-parser>=4,<5",
+    "myst-parser>=5.2.1,<6",
     "nbsphinx>=0.9,<1",
     "sphinx>=8,<10",
     "sphinx-rtd-theme>=3,<4",
