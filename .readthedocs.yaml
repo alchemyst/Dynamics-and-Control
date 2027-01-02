@@ -4,6 +4,10 @@ build:
   os: ubuntu-24.04
   tools:
     python: "3.13"
+  # Keep the native uv environment and narrow its install step to docs.
+  jobs:
+    install:
+      - uv sync --locked --only-group docs
 
 sphinx:
   configuration: conf.py
@@ -12,8 +16,6 @@ python:
   install:
     - method: uv
       command: sync
-      groups:
-        - docs
 
 formats:
   - epub

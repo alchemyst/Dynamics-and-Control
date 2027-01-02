@@ -44,6 +44,7 @@ version = ".".join(release.split(".")[:2])
 language = "en"
 
 exclude_patterns = [
+    ".pytest_cache",
     ".direnv",
     ".direnv/**",
     ".venv",
