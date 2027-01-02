@@ -28,7 +28,7 @@ setup-git:
 	git config filter.nbclean.clean "python3 tools/nbclean.py %f"
 	git config filter.nbclean.smudge cat
 	git config filter.nbclean.required true
-	uv run nbdime config-git --enable
+	uv run --locked nbdime config-git --enable
 # nbdime registers its drivers by bare name, which only resolves when .venv/bin
 # is on PATH. Git invokes them itself, including from editors and GUI clients
 # that never see the direnv environment, so point at the venv directly.

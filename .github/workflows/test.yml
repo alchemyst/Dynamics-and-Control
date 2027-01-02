@@ -27,7 +27,9 @@ jobs:
         python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
     steps:
       - name: Check out the repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Install uv and Python
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
@@ -37,11 +39,11 @@ jobs:
           version: "0.11.29"
 
       # Resolve against each interpreter to test the published library's broad
-      # Python support independently of the Python 3.13+ repository lockfile.
+      # Python support independently of the repository lockfile and constraints.
       - name: Install the library test environment
         run: |
           uv venv --python ${{ matrix.python-version }}
-          uv pip install . --group test
+          uv --no-config pip install . --group test
 
       - name: Run package tests
         run: .venv/bin/python -m pytest tests
@@ -56,7 +58,9 @@ jobs:
     # and the suite only checks for exceptions so it would never notice.
     steps:
       - name: Check out the repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Install uv and Python
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
@@ -66,10 +70,33 @@ jobs:
           version: "0.11.29"
 
       - name: Install the locked notebook test environment
-        run: uv sync --locked --group test --group notebook-test
+        run: uv sync --locked --no-default-groups --group notebook-test
 
       # ubuntu-latest gives public repositories four vCPUs, so -n 2 left half the
       # runner idle. The floor is now the slowest single notebook rather than the
       # worker count.
       - name: Run notebook tests
-        run: uv run --locked --group test --group notebook-test pytest -n auto --verbose test_all_notebooks.py
+        run: uv run --locked --no-default-groups --group notebook-test pytest -n auto --verbose test_all_notebooks.py
+
+  docs:
+    name: Documentation / HTML
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install uv and Python
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+          python-version: "3.13"
+          version: "0.11.29"
+
+      - name: Install Pandoc
+        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y pandoc
+
+      - name: Build the HTML documentation from stored notebook outputs
+        run: uv run --locked --only-group docs sphinx-build -M html . _build -W

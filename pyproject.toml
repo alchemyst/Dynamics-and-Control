@@ -37,16 +37,20 @@ Documentation = "https://dynamics-and-control.readthedocs.io/"
 Repository = "https://github.com/alchemyst/Dynamics-and-Control"
 
 [dependency-groups]
-# Installed by a plain `uv sync`: packages used by the tested notebooks,
-# excluding the one neural-network notebook and development-only tooling.
+# Keep the interactive checkout and Git notebook tools available after plain uv sync.
 default = [
+    { include-group = "notebooks" },
+    "jupyterlab>=4.7.0,<5",
+    "nbdime>=4.0.4",
+]
+
+# Shared by interactive users and the headless notebook test job.
+notebooks = [
     "control>=0.10.2,<0.11",
     "ipykernel>=6.29",
     "ipython>=9.19.1",
     "ipywidgets>=8.1.9",
-    "jupyterlab>=4.7.0,<5",
     "matplotlib>=3.9,<4",
-    "nbdime>=4.0.4",
     "numpy>=2.6.0,<3",
     "openpyxl>=3.1,<4",
     "packaging>=26.4",
@@ -64,13 +68,16 @@ test = [
 ]
 
 notebook-test = [
-    "nbconvert>=7.18.0,<8",
+    { include-group = "notebooks" },
+    { include-group = "test" },
+    "nbclient>=0.10,<1",
     "nbformat>=5.11.1,<6",
     "pytest-xdist>=3.9.0,<4",
 ]
 
 docs = [
-    "myst-parser>=4,<5",
+    "ipython-pygments-lexers",
+    "myst-parser>=5.2.1,<6",
     "nbsphinx>=0.9,<1",
     "sphinx>=8,<10",
     "sphinx-rtd-theme>=3.1.1,<4",
@@ -93,6 +100,16 @@ packages = ["tbcontrol"]
 
 [tool.uv]
 default-groups = ["default"]
+# Security floors for the repository lock. These do not add packages to
+# any group or change the published library's dependency metadata.
+constraint-dependencies = [
+    "docutils>=0.23.1",
+    "httpcore2>=2.18.4",
+    "httpx2>=2.18.4",
+    "nbconvert>=7.18.0",
+    "pillow>=13.1.0; python_version >= '3.13'",
+    "turbohtml>=1.20.0",
+]
 # The repository environment targets current Python; the published library
 # retains the broader requires-python range above.
 environments = ["python_version >= '3.13'"]
